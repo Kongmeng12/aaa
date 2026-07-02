@@ -1,0 +1,218 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+.ev-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.ev-title  { font-size:1.25em; font-weight:700; color:var(--text-1); }
+
+.ev-filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.ev-filters select, .ev-filters a.flt-btn {
+    padding:7px 14px; border-radius:9px; border:1.5px solid var(--border);
+    background:#fff; font-family:inherit; font-size:.83em; color:var(--text-1);
+    cursor:pointer; text-decoration:none; transition:background .15s, border-color .15s;
+}
+.ev-filters a.flt-btn:hover { border-color:var(--accent); color:var(--accent); }
+.ev-filters a.flt-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* ── Gender summary cards ── */
+.ev-summary {
+    display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;
+}
+.ev-sum-card {
+    flex:1; min-width:130px; padding:14px 18px; border-radius:14px;
+    background:var(--card-bg); box-shadow:0 2px 8px rgba(0,0,0,.06);
+    display:flex; flex-direction:column; gap:4px;
+}
+.ev-sum-label { font-size:.75em; font-weight:600; letter-spacing:.4px; color:var(--text-2); text-transform:uppercase; }
+.ev-sum-val   { font-size:1.5em; font-weight:800; color:var(--text-1); }
+.ev-sum-sub   { font-size:.72em; color:var(--text-2); }
+.sum-male   .ev-sum-val { color:#2d82e8; }
+.sum-female .ev-sum-val { color:#e8429e; }
+
+/* ── Event list ── */
+.ev-list {
+    display:flex; flex-direction:column; gap:8px;
+}
+
+.ev-row {
+    display:grid;
+    grid-template-columns: 70px 90px 1fr 100px 160px;
+    align-items:center; gap:12px;
+    background:var(--card-bg); border-radius:12px;
+    padding:12px 18px;
+    box-shadow:0 1px 6px rgba(0,0,0,.05);
+    transition:transform .15s, box-shadow .15s;
+}
+.ev-row:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,.09); }
+
+@media (max-width:640px) {
+    .ev-row { grid-template-columns: 70px 90px 1fr 160px; }
+    .ev-row .ev-cam { display:none; }
+}
+
+.ev-badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:4px 12px; border-radius:20px;
+    font-size:.75em; font-weight:700; letter-spacing:.5px; width:52px;
+}
+.ev-badge.in  { background:rgba(45,206,137,.13); color:#1da874; }
+.ev-badge.out { background:rgba(245,54,92,.1);   color:#e0284f; }
+
+.ev-gender {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 12px; border-radius:20px;
+    font-size:.78em; font-weight:700;
+}
+.ev-gender.male    { background:rgba(45,130,232,.12); color:#2d82e8; }
+.ev-gender.female  { background:rgba(232,66,158,.12); color:#e8429e; }
+.ev-gender.unknown { background:rgba(120,120,120,.1); color:#888;    }
+
+.ev-cam  { font-size:.78em; color:var(--text-2); text-align:center; }
+.ev-time { font-size:.78em; color:var(--text-1); font-weight:500; text-align:right; }
+.ev-count{ font-size:.85em; font-weight:700; color:var(--text-2); }
+
+.ev-empty {
+    text-align:center; padding:60px 20px;
+    color:var(--text-2); font-size:.95em;
+}
+
+.ev-pagination {
+    display:flex; gap:8px; justify-content:center;
+    align-items:center; margin-top:28px; flex-wrap:wrap;
+}
+.ev-pagination a, .ev-pagination span {
+    padding:7px 14px; border-radius:9px; font-size:.83em; font-weight:500;
+    border:1.5px solid var(--border); color:var(--text-2); text-decoration:none;
+    transition:background .15s, color .15s;
+}
+.ev-pagination a:hover { background:var(--accent-dim); color:var(--accent); border-color:var(--accent); }
+.ev-pagination .cur    { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.ev-stat { font-size:.8em; color:var(--text-2); }
+
+.ev-list-header {
+    display:grid;
+    grid-template-columns: 70px 90px 1fr 100px 160px;
+    gap:12px; padding:0 18px 6px;
+    font-size:.72em; font-weight:600; color:var(--text-2);
+    text-transform:uppercase; letter-spacing:.5px;
+}
+@media (max-width:640px) {
+    .ev-list-header { grid-template-columns: 70px 90px 1fr 160px; }
+    .ev-list-header .ev-cam { display:none; }
+}
+</style>
+
+<div class="ev-header">
+    <div>
+        <div class="ev-title">📋 ລາຍການເຂົ້າ-ອອກ</div>
+        <div class="ev-stat">ທັງໝົດ {{ total }} ເຫດການ</div>
+    </div>
+    <div class="ev-filters">
+        {% if cameras|length > 1 %}
+        <form method="get" style="display:contents">
+            {% if gender_filter %}<input type="hidden" name="gender" value="{{ gender_filter }}">{% endif %}
+            <select name="cam" onchange="this.form.submit()">
+                <option value="">ທຸກກ້ອງ</option>
+                {% for c in cameras %}
+                <option value="{{ c.id }}" {% if cam_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% endif %}
+
+        {% set _cam_qs = ('&cam=' ~ cam_id) if cam_id else '' %}
+        <a class="flt-btn {% if not gender_filter %}active{% endif %}"
+           href="?{{ _cam_qs[1:] if _cam_qs else '' }}">ທັງໝົດ</a>
+        <a class="flt-btn {% if gender_filter == 'male' %}active{% endif %}"
+           href="?gender=male{{ _cam_qs }}">♂ ຊາຍ</a>
+        <a class="flt-btn {% if gender_filter == 'female' %}active{% endif %}"
+           href="?gender=female{{ _cam_qs }}">♀ ຍິງ</a>
+    </div>
+</div>
+
+{# ── Gender summary ── #}
+<div class="ev-summary">
+    {% set male_in    = gender_stats.get('male',    {}).get('in',  0) %}
+    {% set male_out   = gender_stats.get('male',    {}).get('out', 0) %}
+    {% set female_in  = gender_stats.get('female',  {}).get('in',  0) %}
+    {% set female_out = gender_stats.get('female',  {}).get('out', 0) %}
+    {% set unk_in     = gender_stats.get('unknown', {}).get('in',  0) %}
+    {% set unk_out    = gender_stats.get('unknown', {}).get('out', 0) %}
+
+    <div class="ev-sum-card sum-male">
+        <div class="ev-sum-label">♂ ຊາຍ</div>
+        <div class="ev-sum-val">{{ male_in }}</div>
+        <div class="ev-sum-sub">IN {{ male_in }} · OUT {{ male_out }}</div>
+    </div>
+    <div class="ev-sum-card sum-female">
+        <div class="ev-sum-label">♀ ຍິງ</div>
+        <div class="ev-sum-val">{{ female_in }}</div>
+        <div class="ev-sum-sub">IN {{ female_in }} · OUT {{ female_out }}</div>
+    </div>
+    <div class="ev-sum-card">
+        <div class="ev-sum-label">? ບໍ່ຮູ້</div>
+        <div class="ev-sum-val">{{ unk_in }}</div>
+        <div class="ev-sum-sub">IN {{ unk_in }} · OUT {{ unk_out }}</div>
+    </div>
+</div>
+
+{# ── Event list ── #}
+{% if logs %}
+<div class="ev-list-header">
+    <span>ທິດທາງ</span>
+    <span>ເພດ</span>
+    <span></span>
+    <span class="ev-cam">{% if cameras|length > 1 %}ກ້ອງ{% endif %}</span>
+    <span style="text-align:right">ເວລາ</span>
+</div>
+<div class="ev-list">
+{% for log in logs %}
+{% set direction = 'IN' if log.in_count > 0 else 'OUT' %}
+{% set g = log.gender or 'unknown' %}
+<div class="ev-row">
+    <div>
+        <span class="ev-badge {{ direction.lower() }}">{{ direction }}</span>
+    </div>
+    <div>
+        {% if g == 'male' %}
+        <span class="ev-gender male">♂ ຊາຍ</span>
+        {% elif g == 'female' %}
+        <span class="ev-gender female">♀ ຍິງ</span>
+        {% else %}
+        <span class="ev-gender unknown">? —</span>
+        {% endif %}
+    </div>
+    <div></div>
+    <div class="ev-cam">
+        {% if cameras|length > 1 %}CAM {{ log.camera_id or 1 }}{% endif %}
+    </div>
+    <div class="ev-time">{{ log.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="ev-empty">ຍັງບໍ່ມີຂໍ້ມູນ — ລໍຖ້າຄົນຜ່ານເສັ້ນ</div>
+{% endif %}
+
+{% set pages = ((total - 1) // per + 1) if total > 0 else 1 %}
+{% if pages > 1 %}
+<div class="ev-pagination">
+    {% if page > 1 %}
+    <a href="?page={{ page-1 }}{% if cam_id %}&cam={{ cam_id }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">‹ ກ່ອນ</a>
+    {% endif %}
+
+    {% for p in range([1, page-2]|max, [pages+1, page+3]|min) %}
+        {% if p == page %}
+        <span class="cur">{{ p }}</span>
+        {% else %}
+        <a href="?page={{ p }}{% if cam_id %}&cam={{ cam_id }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page < pages %}
+    <a href="?page={{ page+1 }}{% if cam_id %}&cam={{ cam_id }}{% endif %}{% if gender_filter %}&gender={{ gender_filter }}{% endif %}">ຕໍ່ໄປ ›</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

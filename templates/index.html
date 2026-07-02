@@ -1,0 +1,171 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+.c-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 8px rgba(26,32,53,.07);
+    border: 1px solid #eef1f8;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.c-bar  { width: 4px; border-radius: 4px; align-self: stretch; flex-shrink: 0; }
+.c-num  { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+.c-lbl  { font-size: .72em; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+.c-icon { font-size: 20px; margin-bottom: 2px; }
+.occ-card {
+    background: #1a2035;
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 1px 8px rgba(26,32,53,.15);
+}
+.g-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 8px rgba(26,32,53,.07);
+    border: 1px solid #eef1f8;
+}
+.g-row { display:flex; align-items:center; gap:0; margin-top:10px; }
+.g-col { flex:1; text-align:center; }
+.g-num { font-size:38px; font-weight:800; line-height:1; }
+.g-sub { font-size:.7em; font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin-top:3px; opacity:.6; }
+.g-sep { width:1px; background:#eef1f8; align-self:stretch; margin:2px 0; }
+.cards-row { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; }
+
+@media(max-width:700px){
+    .cards-row { grid-template-columns:1fr 1fr; }
+    .c-num { font-size:48px; }
+}
+@media(max-width:380px){
+    .cards-row { grid-template-columns:1fr; }
+}
+</style>
+
+<!-- Header -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+    <div>
+        <h1 style="font-size:1.15em;font-weight:700;color:#1a2035;margin-bottom:2px;">ກ້ອງນັບຄົນເຂົ້າອອກ</h1>
+        <p style="color:#a0aec0;font-size:.76em;">ສົດ — {{ today }}</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        {% if cameras|length > 1 %}
+        <div style="display:flex;gap:3px;background:#f8faff;padding:4px;border-radius:10px;border:1px solid #eef1f8;">
+            {% for cam in cameras %}
+            <a href="/?cam={{ cam.id }}"
+               style="padding:5px 11px;border-radius:7px;font-size:.78em;font-weight:600;text-decoration:none;
+                      {% if cam.id == cam_id %}background:#1a2035;color:#fff;{% else %}color:#a0aec0;{% endif %}">
+                📷 {{ cam.name }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div style="display:flex;align-items:center;gap:6px;background:#fff;padding:6px 12px;border-radius:10px;border:1px solid #eef1f8;">
+            <div id="sse-dot" style="width:7px;height:7px;border-radius:50%;background:#ddd;flex-shrink:0;"></div>
+            <span id="sse-status" style="font-size:.74em;color:#a0aec0;">ກຳລັງເຊື່ອມ...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Cards row — above video -->
+<div class="cards-row">
+
+    <!-- IN -->
+    <div class="c-card">
+        <div class="c-bar" style="background:#2dce89;"></div>
+        <div>
+            <div class="c-icon">⬆️</div>
+            <div class="c-num" id="in-count" style="color:#2dce89;">{{ in_c }}</div>
+            <div class="c-lbl">ຄົນເຂົ້າ ວັນນີ້</div>
+        </div>
+    </div>
+
+    <!-- OUT -->
+    <div class="c-card">
+        <div class="c-bar" style="background:#f5365c;"></div>
+        <div>
+            <div class="c-icon">⬇️</div>
+            <div class="c-num" id="out-count" style="color:#f5365c;">{{ out_c }}</div>
+            <div class="c-lbl">ຄົນອອກ ວັນນີ້</div>
+        </div>
+    </div>
+
+    <!-- IN STORE -->
+    <div class="occ-card">
+        <div class="c-bar" style="background:#ffc107;"></div>
+        <div>
+            <div class="c-icon">🏪</div>
+            <div class="c-num" id="occ-count" style="color:#ffc107;font-size:40px;">—</div>
+            <div class="c-lbl" style="color:rgba(255,255,255,.4);">ໃນຮ້ານ</div>
+        </div>
+    </div>
+
+    <!-- GENDER -->
+    <div class="g-card">
+        <div style="font-size:.7em;font-weight:600;color:#a0aec0;text-transform:uppercase;letter-spacing:.4px;">ຍິງ / ຊາຍ</div>
+        <div class="g-row">
+            <div class="g-col">
+                <div class="g-num" id="male-count" style="color:#2d82e8;">{{ male_c }}</div>
+                <div class="g-sub" style="color:#2d82e8;">👨 ຊາຍ</div>
+            </div>
+            <div class="g-sep"></div>
+            <div class="g-col">
+                <div class="g-num" id="female-count" style="color:#e8429e;">{{ female_c }}</div>
+                <div class="g-sub" style="color:#e8429e;">👩 ຍິງ</div>
+            </div>
+            <div class="g-sep"></div>
+            <div class="g-col">
+                <div class="g-num" id="unknown-count" style="color:#a0aec0;">{{ unknown_c }}</div>
+                <div class="g-sub" style="color:#a0aec0;">❓ ບໍ່ຮູ້</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Video — full width below cards -->
+<div style="margin-top:14px;">
+    <div style="background:#0d1117;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(26,32,53,.14);">
+        <img id="stream-img" src="/video_feed/{{ cam_id }}"
+             style="width:100%;display:block;"
+             onerror="this.style.display='none';document.getElementById('no-signal').style.display='flex'">
+        <div id="no-signal"
+             style="display:none;height:260px;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#555;">
+            <span style="font-size:2em;">📷</span>
+            <span style="font-size:.8em;">Counter ຍັງບໍ່ທັນ run</span>
+        </div>
+    </div>
+    {% if cameras|length > 1 %}
+    <div style="margin-top:8px;font-size:.74em;color:#a0aec0;text-align:center;">
+        ກ້ອງ: <b style="color:#1a2035;">{% for c in cameras %}{% if c.id == cam_id %}{{ c.name }}{% endif %}{% endfor %}</b>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const sse = new EventSource('/stream?cam={{ cam_id }}');
+sse.onmessage = e => {
+    const d = JSON.parse(e.data);
+    document.getElementById('in-count').textContent    = d.in;
+    document.getElementById('out-count').textContent   = d.out;
+    document.getElementById('occ-count').textContent   =
+        (typeof d.in_store === 'number') ? d.in_store : Math.max(0, d.in - d.out);
+    document.getElementById('male-count').textContent    = d.male    ?? 0;
+    document.getElementById('female-count').textContent  = d.female  ?? 0;
+    document.getElementById('unknown-count').textContent = d.unknown ?? 0;
+    document.getElementById('sse-status').textContent  = 'Live';
+    document.getElementById('sse-status').style.color  = '#2dce89';
+    document.getElementById('sse-dot').style.cssText   =
+        'width:7px;height:7px;border-radius:50%;background:#2dce89;box-shadow:0 0 6px #2dce89;flex-shrink:0;';
+};
+sse.onerror = () => {
+    document.getElementById('sse-status').textContent = 'ຂາດການເຊື່ອມຕໍ່';
+    document.getElementById('sse-status').style.color = '#f5365c';
+    document.getElementById('sse-dot').style.cssText  =
+        'width:7px;height:7px;border-radius:50%;background:#f5365c;flex-shrink:0;';
+};
+</script>
+{% endblock %}

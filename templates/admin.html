@@ -1,0 +1,1019 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+    /* ── Tab nav ── */
+    .tab-nav {
+        display: flex;
+        gap: 4px;
+        background: #fff;
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid #edf0f7;
+        box-shadow: 0 2px 10px rgba(26,32,53,0.06);
+        margin-bottom: 20px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+        padding: 9px 16px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #a0aec0;
+        font-size: 0.84em;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: all .2s;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+        .tab-btn { padding: 8px 12px; font-size: .78em; }
+        .tab-btn .tab-dot { display: none; }
+    }
+    .tab-btn:hover { background: #f4f7fe; color: #1a2035; }
+    .tab-btn.active { background: #1a2035; color: #fff; }
+    .tab-btn.active .tab-dot { background: #2dce89; }
+    .tab-dot { width:7px; height:7px; border-radius:50%; background:#e2e8f0; }
+
+    /* ── Panel ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Cards ── */
+    .scard {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #edf0f7;
+        box-shadow: 0 2px 14px rgba(26,32,53,0.06);
+        overflow: hidden;
+        margin-bottom: 18px;
+    }
+    .scard-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid #f0f4f8;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .scard-icon {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; flex-shrink: 0;
+    }
+    .ic-green  { background:#eafaf3; }
+    .ic-blue   { background:#eef1fd; }
+    .ic-orange { background:#fff4f0; }
+    .ic-red    { background:#fff0f3; }
+    .ic-purple { background:#f5f0ff; }
+    .ic-teal   { background:#e8f8f8; }
+    .scard-title { font-size:.88em; font-weight:600; color:#1a2035; }
+    .scard-sub   { font-size:.7em; color:#a0aec0; margin-top:1px; }
+    .scard-body  { padding:20px 22px; }
+
+    /* ── Form ── */
+    .flabel {
+        font-size:.72em; font-weight:600; color:#a0aec0;
+        text-transform:uppercase; letter-spacing:.6px;
+        display:block; margin-bottom:5px;
+    }
+    .finput {
+        width:100%; padding:9px 13px;
+        border-radius:9px; border:1.5px solid #e2e8f0;
+        background:#f8faff; color:#1a2035;
+        font-size:.86em; font-family:inherit; outline:none;
+        transition:border-color .2s, background .2s;
+    }
+    .finput:focus { border-color:#2dce89; background:#fff; }
+
+    /* ── Buttons ── */
+    .btn {
+        padding:9px 20px; border:none; border-radius:9px;
+        font-size:.84em; font-weight:600; cursor:pointer;
+        font-family:inherit; transition:opacity .18s, transform .1s;
+        display:inline-flex; align-items:center; gap:6px;
+    }
+    .btn:active { transform:scale(.97); }
+    .btn-green  { background:linear-gradient(135deg,#2dce89,#26b073); color:#fff; box-shadow:0 2px 8px rgba(45,206,137,.3); }
+    .btn-blue   { background:linear-gradient(135deg,#5e72e4,#4a5cd0); color:#fff; box-shadow:0 2px 8px rgba(94,114,228,.3); }
+    .btn-orange { background:linear-gradient(135deg,#fb6340,#e84c27); color:#fff; box-shadow:0 2px 8px rgba(251,99,64,.3); }
+    .btn-ghost-o { background:#fff7f5; color:#fb6340; border:1.5px solid #fcddd6; }
+    .btn-ghost-r { background:#fff0f3; color:#f5365c; border:1.5px solid #fcc9d3; }
+    .btn-sm { padding:6px 14px; font-size:.78em; }
+    .btn-block { width:100%; justify-content:center; }
+
+    /* ── Grid ── */
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    @media(max-width:700px){ .g2 { grid-template-columns:1fr; } }
+
+    /* ── Table ── */
+    .stbl { width:100%; border-collapse:collapse; font-size:.86em; }
+    .stbl thead tr { background:#f8faff; border-bottom:2px solid #f0f4f8; }
+    .stbl th { padding:11px 18px; text-align:left; color:#a0aec0; font-weight:600; font-size:.75em; text-transform:uppercase; letter-spacing:.6px; }
+    .stbl tbody tr { border-bottom:1px solid #f5f7fa; transition:background .15s; }
+    .stbl tbody tr:hover { background:#f8faff; }
+    .stbl td { padding:13px 18px; }
+
+    /* ── Badge ── */
+    .ba { padding:3px 11px; border-radius:20px; font-size:.78em; font-weight:600; }
+    .ba-red    { background:#fff0f3; color:#f5365c; }
+    .ba-green  { background:#eafaf3; color:#2dce89; }
+    .ba-blue   { background:#eef1fd; color:#5e72e4; }
+    .ba-orange { background:#fff4f0; color:#fb6340; }
+
+    /* ── Info row ── */
+    .info-row {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:12px 0; border-bottom:1px solid #f0f4f8;
+        font-size:.85em;
+    }
+    .info-row:last-child { border-bottom:none; padding-bottom:0; }
+    .info-key { color:#67748e; font-weight:500; }
+    .info-val { color:#1a2035; font-weight:600; }
+
+    /* ── Danger box ── */
+    .danger-box {
+        border-radius:10px; padding:14px 16px; margin-bottom:12px;
+    }
+    .danger-box:last-child { margin-bottom:0; }
+    .danger-box-title { font-size:.8em; font-weight:600; margin-bottom:3px; }
+    .danger-box-desc  { font-size:.73em; color:#a0aec0; margin-bottom:10px; }
+</style>
+
+<!-- Page header -->
+<div style="margin-bottom:22px;">
+    <h1 style="font-size:1.2em; font-weight:700; color:#1a2035; margin-bottom:3px;">ຕັ້ງຄ່າ & ຈັດການລະບົບ</h1>
+    <p style="color:#a0aec0; font-size:.8em;">Settings & Administration Panel</p>
+</div>
+
+<!-- Tab navigation -->
+<div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('users', this)">
+        <span class="tab-dot"></span>👥 ຜູ້ໃຊ້
+    </button>
+    <button class="tab-btn" onclick="switchTab('camera', this)">
+        <span class="tab-dot"></span>📷 ກ້ອງ
+    </button>
+    <button class="tab-btn" onclick="switchTab('data', this)">
+        <span class="tab-dot"></span>🔧 ຂໍ້ມູນ
+    </button>
+    <button class="tab-btn" onclick="switchTab('system', this)">
+        <span class="tab-dot"></span>⚙️ ລະບົບ
+    </button>
+</div>
+
+<!-- ═══════════════ TAB: ຜູ້ໃຊ້ ═══════════════ -->
+<div id="tab-users" class="tab-panel active">
+
+    <!-- User list -->
+    <div class="scard">
+        <div class="scard-head" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="scard-icon ic-purple">👥</div>
+                <div>
+                    <div class="scard-title">ລາຍຊື່ຜູ້ໃຊ້ທັງໝົດ</div>
+                    <div class="scard-sub">{{ users|length }} account(s) ໃນລະບົບ</div>
+                </div>
+            </div>
+            <button class="btn btn-green btn-sm" onclick="openAddUser()">➕ ເພີ່ມຜູ້ໃຊ້</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="stbl">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>ຊື່ຜູ້ໃຊ້</th>
+                        <th style="text-align:center;">ສິດ</th>
+                        <th style="text-align:center;">ສ້າງເມື່ອ</th>
+                        <th style="text-align:center;">ຈັດການ / ລຶບ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td style="color:#cbd5e0; width:50px;">{{ loop.index }}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:34px; height:34px; border-radius:50%;
+                                    background:linear-gradient(135deg,{% if user.role=='admin' %}#f5365c,#c32b4d{% else %}#2dce89,#26b073{% endif %});
+                                    display:flex; align-items:center; justify-content:center;
+                                    font-size:13px; font-weight:700; color:#fff; flex-shrink:0;">
+                                    {{ user.username[0].upper() }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; color:#1a2035;">{{ user.username }}
+                                        {% if user.id == current_user.id %}<span style="font-size:.75em; color:#a0aec0;"> (ທ່ານ)</span>{% endif %}
+                                    </div>
+                                    <div style="font-size:.72em; color:#a0aec0;">ID: {{ user.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align:center;">
+                            {% if user.role == 'admin' %}
+                            <span class="ba ba-red">⚙️ admin</span>
+                            {% else %}
+                            <span class="ba ba-green">👁 viewer</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:center; color:#a0aec0; font-size:.84em;">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td style="text-align:center;">
+                            <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                                <button class="btn btn-sm"
+                                    style="background:#eef1fd; color:#5e72e4; border:1.5px solid #c7cffa;"
+                                    onclick="openChangePw({{ user.id }}, '{{ user.username }}')">
+                                    🔑
+                                </button>
+                                {% if user.id != current_user.id %}
+                                <form method="POST" action="/admin/delete_user/{{ user.id }}" style="display:inline;"
+                                      onsubmit="return confirm('ລຶບຜູ້ໃຊ້ {{ user.username }}?')">
+                                    <button type="submit" class="btn btn-sm btn-ghost-r">ລຶບ</button>
+                                </form>
+                                {% else %}
+                                <span style="color:#e2e8f0; line-height:30px;">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ TAB: ກ້ອງ ═══════════════ -->
+<div id="tab-camera" class="tab-panel">
+
+    <!-- Camera list -->
+    <div class="scard">
+        <div class="scard-head" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="scard-icon ic-blue">📷</div>
+                <div>
+                    <div class="scard-title">ກ້ອງທັງໝົດ</div>
+                    <div class="scard-sub">{{ cameras|length }} camera(s) ໃນລະບົບ</div>
+                </div>
+            </div>
+            <button class="btn btn-blue btn-sm" onclick="openAddCam()">➕ ເພີ່ມກ້ອງ</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="stbl">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ຊື່ກ້ອງ</th>
+                        <th>URL / Source</th>
+                        <th style="text-align:center;">Line</th>
+                        <th style="text-align:center;">ສະຖານະ</th>
+                        <th style="text-align:center;">ຈັດການ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cam in cameras %}
+                    <tr>
+                        <td style="color:#cbd5e0; font-weight:500; width:40px;">{{ cam.id }}</td>
+                        <td>
+                            <div style="font-weight:600; color:#1a2035;">{{ cam.name }}</div>
+                        </td>
+                        <td>
+                            <code style="font-size:.78em; background:#f4f7fe; padding:3px 8px; border-radius:6px; color:#5e72e4;">
+                                {{ cam.url }}
+                            </code>
+                        </td>
+                        <td style="text-align:center;">
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                                {% if cam_lines[cam.id] %}
+                                <span class="ba ba-green" style="font-size:.72em;">✅ Set</span>
+                                {% else %}
+                                <span class="ba ba-red" style="font-size:.72em;">❌ ບໍ່ set</span>
+                                {% endif %}
+                                <button class="btn btn-sm"
+                                    style="background:#f0fff8; color:#2dce89; border:1.5px solid #b8f0d8;"
+                                    onclick="openLinePicker({{ cam.id }}, '{{ cam.name }}')"
+                                    title="ຕັ້ງ/ແກ້ໄຂເສັ້ນນັບ">🎯</button>
+                            </div>
+                        </td>
+                        <td style="text-align:center;">
+                            <span class="ba cam-status-badge" id="cam-badge-{{ cam.id }}">🔄</span>
+                        </td>
+                        <td style="text-align:center;">
+                            <div style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
+                                <button class="btn btn-sm" title="ແກ້ໄຂ"
+                                    style="background:#eef1fd; color:#5e72e4; border:1.5px solid #c7cffa;"
+                                    onclick="openEditCam({{ cam.id }}, '{{ cam.name }}', '{{ cam.url }}')">✏️</button>
+                                <form method="POST" action="/admin/camera/{{ cam.id }}/restart" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm" title="Restart"
+                                        style="background:#eafaf3; color:#2dce89; border:1.5px solid #b8f0d8;">🔄</button>
+                                </form>
+                                {% if cam_lines[cam.id] %}
+                                <form method="POST" action="/admin/camera/{{ cam.id }}/reset_line" style="display:inline;"
+                                      onsubmit="return confirm('ລຶບ line ກ້ອງ {{ cam.name }}? ກ້ອງຈະຢຸດ ຕ້ອງ set ໃໝ່')">
+                                    <button type="submit" class="btn btn-sm" title="Reset Line"
+                                        style="background:#fff7f5; color:#fb6340; border:1.5px solid #fcddd6;">🔁</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="/admin/camera/{{ cam.id }}/toggle" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm" title="{{ 'ປິດ' if cam.active else 'ເປີດ' }}"
+                                        style="background:{% if cam.active %}#fff7f5{% else %}#eafaf3{% endif %};
+                                               color:{% if cam.active %}#fb6340{% else %}#2dce89{% endif %};
+                                               border:1.5px solid {% if cam.active %}#fcddd6{% else %}#b8f0d8{% endif %};">
+                                        {{ '⏸' if cam.active else '▶️' }}
+                                    </button>
+                                </form>
+                                {% if cam.id != 1 %}
+                                <form method="POST" action="/admin/camera/{{ cam.id }}/delete" style="display:inline;"
+                                      onsubmit="return confirm('ລຶບກ້ອງ {{ cam.name }}?')">
+                                    <button type="submit" class="btn btn-sm btn-ghost-r" title="ລຶບ">🗑</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- URL reference card -->
+    <div class="scard">
+        <div class="scard-head">
+            <div class="scard-icon ic-teal">ℹ️</div>
+            <div><div class="scard-title">ຮູບແບບ Camera URL</div></div>
+        </div>
+        <div class="scard-body">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+                <div style="background:#f8faff; border-radius:10px; padding:12px 14px; border:1px solid #edf0f7; font-size:.78em; color:#67748e; line-height:2;">
+                    <b style="color:#1a2035;">Webcam:</b><br>
+                    <code style="background:#edf0f7; padding:1px 6px; border-radius:4px;">0</code> — ກ້ອງທຳອິດ<br>
+                    <code style="background:#edf0f7; padding:1px 6px; border-radius:4px;">1</code> — ກ້ອງທີ 2
+                </div>
+                <div style="background:#f8faff; border-radius:10px; padding:12px 14px; border:1px solid #edf0f7; font-size:.78em; color:#67748e; line-height:2;">
+                    <b style="color:#1a2035;">IP Camera (RTSP):</b><br>
+                    <code style="background:#edf0f7; padding:1px 6px; border-radius:4px;">rtsp://192.168.1.x:554/stream</code><br>
+                    <code style="background:#edf0f7; padding:1px 6px; border-radius:4px;">rtsp://user:pass@host/ch1</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════ TAB: ຂໍ້ມູນ ═══════════════ -->
+<div id="tab-data" class="tab-panel">
+    <div class="g2">
+
+        <div class="scard">
+            <div class="scard-head">
+                <div class="scard-icon ic-orange">🔧</div>
+                <div>
+                    <div class="scard-title">ປັບຈຳນວນ (ແກ້ຄ່າຜິດ)</div>
+                    <div class="scard-sub">Manually adjust IN/OUT count</div>
+                </div>
+            </div>
+            <div class="scard-body">
+                <form method="POST" action="/admin/adjust_count" style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <label class="flabel">ກ້ອງ (Camera)</label>
+                        <select name="cam_id" class="finput">
+                            {% for cam in cameras %}
+                            <option value="{{ cam.id }}">{{ cam.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="flabel">ວັນທີ (Date)</label>
+                        <input name="adj_date" type="date" required class="finput">
+                    </div>
+                    <div class="g2" style="gap:12px;">
+                        <div>
+                            <label class="flabel" style="color:#2dce89;">IN (ໃສ່ -ລົບ ໄດ້)</label>
+                            <input name="in_adj" type="number" value="0" class="finput" style="color:#2dce89; font-weight:700; font-size:1em; text-align:center;">
+                        </div>
+                        <div>
+                            <label class="flabel" style="color:#f5365c;">OUT (ໃສ່ -ລົບ ໄດ້)</label>
+                            <input name="out_adj" type="number" value="0" class="finput" style="color:#f5365c; font-weight:700; font-size:1em; text-align:center;">
+                        </div>
+                    </div>
+                    <div style="background:#fffbe6; border-radius:10px; padding:10px 14px; border:1px solid #fdeaa0; font-size:.78em; color:#856404;">
+                        ⚠️ ຕົວເລກຈະ <b>ບວກ</b> ໃສ່ຂໍ້ມູນທີ່ມີ. ໃສ່ຄ່າລົບ (-5) ເພື່ອ ຫຼຸດ.
+                    </div>
+                    <button type="submit" class="btn btn-orange btn-block">ບັນທຶກການປັບ</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="scard">
+            <div class="scard-head">
+                <div class="scard-icon ic-teal">📊</div>
+                <div>
+                    <div class="scard-title">Export ຂໍ້ມູນ</div>
+                    <div class="scard-sub">Download & print reports</div>
+                </div>
+            </div>
+            <div class="scard-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div style="font-size:.8em; color:#67748e; margin-bottom:4px;">ດາວໂຫລດ ຫຼື ປິ້ນ report ຈາກ Dashboard</div>
+                <a href="/dashboard" class="btn btn-green btn-block" style="text-decoration:none; justify-content:center;">
+                    📊 ໄປໜ້າ Dashboard
+                </a>
+                <a href="/dashboard/export" class="btn btn-block" style="background:#eafaf3; color:#2dce89; border:1.5px solid #c3f0db; text-decoration:none; justify-content:center;">
+                    📥 Export CSV (30 ວັນ)
+                </a>
+                <a href="/dashboard/print" target="_blank" class="btn btn-block" style="background:#eef1fd; color:#5e72e4; border:1.5px solid #c7cffa; text-decoration:none; justify-content:center;">
+                    🖨 Print Report (30 ວັນ)
+                </a>
+                <div style="border-top:1px solid #f0f4f8; padding-top:12px; font-size:.75em; color:#a0aec0;">
+                    ສຳລັບ range ວັນທີ custom ໃຫ້ໄປ Dashboard ແລ້ວ filter ກ່ອນ export
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════════════ TAB: ລະບົບ ═══════════════ -->
+<div id="tab-system" class="tab-panel">
+    <div class="g2">
+
+        <!-- Danger zone -->
+        <div class="scard">
+            <div class="scard-head">
+                <div class="scard-icon ic-red">⚠️</div>
+                <div>
+                    <div class="scard-title">Danger Zone</div>
+                    <div class="scard-sub">Actions that cannot be undone</div>
+                </div>
+            </div>
+            <div class="scard-body" style="display:flex; flex-direction:column; gap:12px;">
+
+                <div class="danger-box" style="background:#fff0f3; border:1px solid #fcc9d3;">
+                    <div class="danger-box-title" style="color:#f5365c;">🗑 Reset ຂໍ້ມູນວັນນີ້</div>
+                    <div class="danger-box-desc">ລຶບ records ຂອງກ້ອງທີ່ເລືອກ ສຳລັບວັນນີ້ ຈາກ database. ຄືນຄ່າບໍ່ໄດ້!</div>
+                    <form method="POST" action="/admin/reset_today"
+                          onsubmit="return confirm('⚠️ ລຶບຂໍ້ມູນວັນນີ້? ຈະຄືນຄ່າບໍ່ໄດ້!')"
+                          style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                        <select name="cam_id" class="finput" style="flex:1; min-width:130px; padding:7px 11px;">
+                            <option value="">ທຸກກ້ອງ</option>
+                            {% for cam in cameras %}
+                            <option value="{{ cam.id }}">{{ cam.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-ghost-r" style="flex-shrink:0;">🗑 Reset ວັນນີ້</button>
+                    </form>
+                </div>
+
+                <div style="background:#f8faff; border:1px solid #edf0f7; border-radius:10px; padding:12px 14px; font-size:.78em; color:#67748e;">
+                    💡 ລຶບ / ຕັ້ງ line ຂອງແຕ່ລະກ້ອງ: ໄປ <b>Tab ກ້ອງ</b> → ກົດ 🎯 ຫຼື 🔁 ໃນຕາຕະລາງກ້ອງ
+                </div>
+
+            </div>
+        </div>
+
+        <!-- System info -->
+        <div class="scard">
+            <div class="scard-head">
+                <div class="scard-icon ic-teal">ℹ️</div>
+                <div>
+                    <div class="scard-title">ຂໍ້ມູນລະບົບ</div>
+                    <div class="scard-sub">System information</div>
+                </div>
+            </div>
+            <div class="scard-body">
+                <div class="info-row">
+                    <span class="info-key">ສະຖານະ Counter</span>
+                    <span id="sys-running" class="ba ba-green">🔄 ກວດສອບ...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">ຜູ້ໃຊ້ທັງໝົດ</span>
+                    <span class="info-val">{{ users|length }} accounts</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">ຜູ້ໃຊ້ປັດຈຸບັນ</span>
+                    <span class="info-val">{{ current_user.username }} ({{ current_user.role }})</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Framework</span>
+                    <span class="info-val">Flask + Python</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">AI Model</span>
+                    <span class="info-val">YOLOv8n + ByteTrack</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Database</span>
+                    <span class="info-val">SQLite (Peewee ORM)</span>
+                </div>
+                <div style="margin-top:16px;">
+                    <a href="/dashboard" style="text-decoration:none;">
+                        <button class="btn btn-green btn-block">📊 ໄປ Dashboard</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Add Camera Modal ── -->
+<div id="addcam-modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
+    <div onclick="closeAddCam()" style="position:absolute;inset:0;background:rgba(26,32,53,.45);backdrop-filter:blur(3px);"></div>
+    <div style="position:relative;background:#fff;border-radius:20px;width:100%;max-width:440px;margin:16px;box-shadow:0 20px 60px rgba(26,32,53,.25);overflow:hidden;animation:slideUp .22s ease;">
+        <div style="background:linear-gradient(135deg,#1a2035,#2d3a5f);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:.9em;font-weight:700;color:#fff;">➕ ເພີ່ມກ້ອງໃໝ່</div>
+                <div style="font-size:.72em;color:rgba(255,255,255,.45);margin-top:2px;">Add new camera source</div>
+            </div>
+            <button onclick="closeAddCam()" style="background:rgba(255,255,255,.12);border:none;border-radius:8px;color:#fff;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+        </div>
+        <form method="POST" action="/admin/camera/add" style="padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+            <div>
+                <label class="flabel">ຊື່ກ້ອງ (Name)</label>
+                <input name="name" required class="finput" placeholder="ຕ.ຢ. ທາງເຂົ້າ, ຊັ້ນ 1">
+            </div>
+            <div>
+                <label class="flabel">Camera URL / Source</label>
+                <input name="camera_url" required class="finput" placeholder="0  ຫຼື  rtsp://...">
+                <div style="font-size:.72em;color:#a0aec0;margin-top:4px;">0=webcam, 1=ກ້ອງທີ 2, rtsp://...=IP cam</div>
+            </div>
+            <div style="display:flex;gap:10px;padding-top:4px;">
+                <button type="submit" class="btn btn-blue" style="flex:1;justify-content:center;">ເພີ່ມກ້ອງ</button>
+                <button type="button" onclick="closeAddCam()" style="flex:1;padding:9px;border-radius:9px;border:1.5px solid #e2e8f0;background:#f8faff;color:#67748e;font-size:.84em;font-weight:600;cursor:pointer;font-family:inherit;">ຍົກເລີກ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── Edit Camera Modal ── -->
+<div id="editcam-modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
+    <div onclick="closeEditCam()" style="position:absolute;inset:0;background:rgba(26,32,53,.45);backdrop-filter:blur(3px);"></div>
+    <div style="position:relative;background:#fff;border-radius:20px;width:100%;max-width:440px;margin:16px;box-shadow:0 20px 60px rgba(26,32,53,.25);overflow:hidden;animation:slideUp .22s ease;">
+        <div style="background:linear-gradient(135deg,#5e72e4,#4a5cd0);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:.9em;font-weight:700;color:#fff;">✏️ ແກ້ໄຂກ້ອງ</div>
+                <div style="font-size:.72em;color:rgba(255,255,255,.5);margin-top:2px;" id="editcam-subtitle"></div>
+            </div>
+            <button onclick="closeEditCam()" style="background:rgba(255,255,255,.15);border:none;border-radius:8px;color:#fff;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+        </div>
+        <form id="editcam-form" method="POST" style="padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+            <div>
+                <label class="flabel">ຊື່ກ້ອງ</label>
+                <input name="name" id="editcam-name" required class="finput">
+            </div>
+            <div>
+                <label class="flabel">Camera URL / Source</label>
+                <input name="camera_url" id="editcam-url" required class="finput">
+            </div>
+            <div style="display:flex;gap:10px;padding-top:4px;">
+                <button type="submit" class="btn btn-blue" style="flex:1;justify-content:center;">ບັນທຶກ</button>
+                <button type="button" onclick="closeEditCam()" style="flex:1;padding:9px;border-radius:9px;border:1.5px solid #e2e8f0;background:#f8faff;color:#67748e;font-size:.84em;font-weight:600;cursor:pointer;font-family:inherit;">ຍົກເລີກ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── Line Picker Modal ── -->
+<div id="line-modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
+    <div onclick="closeLinePicker()" style="position:absolute;inset:0;background:rgba(26,32,53,.6);backdrop-filter:blur(4px);"></div>
+    <div style="position:relative;background:#fff;border-radius:20px;width:100%;max-width:700px;margin:16px;box-shadow:0 24px 70px rgba(26,32,53,.3);overflow:hidden;animation:slideUp .22s ease;">
+        <div style="background:linear-gradient(135deg,#1a2035,#2d3a5f);padding:16px 22px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:.9em;font-weight:700;color:#fff;">🎯 ຕັ້ງເສັ້ນນັບ</div>
+                <div style="font-size:.72em;color:rgba(255,255,255,.45);margin-top:1px;" id="line-cam-name"></div>
+            </div>
+            <button onclick="closeLinePicker()" style="background:rgba(255,255,255,.12);border:none;border-radius:8px;color:#fff;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+        </div>
+        <div style="padding:16px 20px;">
+            <p style="font-size:.8em;color:#67748e;margin-bottom:10px;">
+                ກົດ <b>2 ຈຸດ</b> ໃນຮູບເພື່ອກຳນົດເສັ້ນນັບ. ຈຸດທຳອິດ → ຈຸດທີ 2.
+                <button onclick="resetLine()" style="margin-left:8px;background:#fff7f5;color:#fb6340;border:1px solid #fcddd6;border-radius:6px;padding:3px 10px;font-size:.85em;cursor:pointer;">Reset</button>
+            </p>
+            <div style="position:relative;border-radius:12px;overflow:hidden;background:#0d1117;cursor:crosshair;" id="line-canvas-wrap">
+                <img id="line-img" style="width:100%;display:block;max-height:400px;object-fit:contain;" src="">
+                <canvas id="line-canvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+                <div id="line-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9em;">
+                    📷 ກຳລັງໂຫລດຮູບ...
+                </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div id="line-status" style="font-size:.78em;color:#a0aec0;">ກົດຈຸດທຳອິດ</div>
+                <button id="line-confirm-btn" onclick="confirmLine()" disabled
+                    class="btn btn-green" style="opacity:.4;">✅ ຢືນຢັນ & ບັນທຶກ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Add User Modal ── -->
+<div id="adduser-modal" style="display:none; position:fixed; inset:0; z-index:1000; align-items:center; justify-content:center;">
+    <div onclick="closeAddUser()"
+         style="position:absolute; inset:0; background:rgba(26,32,53,0.45); backdrop-filter:blur(3px);"></div>
+    <div style="position:relative; background:#fff; border-radius:20px; width:100%; max-width:440px; margin:16px;
+                box-shadow:0 20px 60px rgba(26,32,53,0.25); overflow:hidden; animation:slideUp .22s ease;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#1a2035,#2d3a5f); padding:20px 24px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <div style="font-size:.9em; font-weight:700; color:#fff;">➕ ເພີ່ມຜູ້ໃຊ້ໃໝ່</div>
+                <div style="font-size:.72em; color:rgba(255,255,255,.45); margin-top:2px;">Create a new user account</div>
+            </div>
+            <button onclick="closeAddUser()"
+                    style="background:rgba(255,255,255,.12); border:none; border-radius:8px; color:#fff;
+                           width:30px; height:30px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">✕</button>
+        </div>
+        <!-- Body -->
+        <form method="POST" action="/admin/add_user" style="padding:22px 24px; display:flex; flex-direction:column; gap:14px;">
+            <div>
+                <label class="flabel">ຊື່ຜູ້ໃຊ້ (Username)</label>
+                <input name="username" required class="finput" placeholder="ຕ.ຢ. john_doe" autocomplete="off">
+            </div>
+            <div>
+                <label class="flabel">ລະຫັດຜ່ານ (Password)</label>
+                <input name="password" type="password" required class="finput" placeholder="ຢ່າງໜ້ອຍ 4 ຕົວ">
+            </div>
+            <div>
+                <label class="flabel">ສິດ (Role)</label>
+                <select name="role" class="finput">
+                    <option value="viewer">👁 Viewer — ເບິ່ງໄດ້ຢ່າງດຽວ</option>
+                    <option value="admin">⚙️ Admin — ຈັດການໄດ້ທຸກຢ່າງ</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:10px; padding-top:4px;">
+                <button type="submit" class="btn btn-green" style="flex:1; justify-content:center;">+ ເພີ່ມ</button>
+                <button type="button" onclick="closeAddUser()"
+                        style="flex:1; padding:9px; border-radius:9px; border:1.5px solid #e2e8f0;
+                               background:#f8faff; color:#67748e; font-size:.84em; font-weight:600; cursor:pointer; font-family:inherit;">
+                    ຍົກເລີກ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── Change Password Modal ── -->
+<div id="pw-modal" style="display:none; position:fixed; inset:0; z-index:1000; align-items:center; justify-content:center;">
+    <!-- Backdrop -->
+    <div onclick="closePwModal()"
+         style="position:absolute; inset:0; background:rgba(26,32,53,0.45); backdrop-filter:blur(3px);"></div>
+    <!-- Modal box -->
+    <div style="position:relative; background:#fff; border-radius:20px; padding:0; width:100%; max-width:420px; margin:16px;
+                box-shadow:0 20px 60px rgba(26,32,53,0.25); overflow:hidden; animation:slideUp .22s ease;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#1a2035,#2d3a5f); padding:20px 24px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <div style="font-size:.9em; font-weight:700; color:#fff;">🔑 ປ່ຽນລະຫັດຜ່ານ</div>
+                <div style="font-size:.75em; color:rgba(255,255,255,.5); margin-top:2px;" id="pw-modal-username"></div>
+            </div>
+            <button onclick="closePwModal()"
+                    style="background:rgba(255,255,255,.12); border:none; border-radius:8px; color:#fff;
+                           width:30px; height:30px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">✕</button>
+        </div>
+        <!-- Body -->
+        <form id="pw-form" method="POST" style="padding:22px 24px; display:flex; flex-direction:column; gap:16px;">
+            <!-- Own password section (shown only for current user) -->
+            <div id="old-pw-section">
+                <label class="flabel">ລະຫັດຜ່ານເກົ່າ</label>
+                <input type="password" name="old_password" id="old-pw-input" class="finput" placeholder="••••••••">
+            </div>
+            <div>
+                <label class="flabel">ລະຫັດຜ່ານໃໝ່</label>
+                <input type="password" name="new_password" required class="finput" placeholder="ຢ່າງໜ້ອຍ 4 ຕົວ">
+            </div>
+            <div>
+                <label class="flabel">ຢືນຢັນລະຫັດໃໝ່</label>
+                <input type="password" name="confirm_password" required class="finput" placeholder="ໃສ່ຊ້ຳອີກຄັ້ງ">
+            </div>
+            <div style="display:flex; gap:10px; padding-top:4px;">
+                <button type="submit" class="btn btn-green" style="flex:1; justify-content:center;">ບັນທຶກ</button>
+                <button type="button" onclick="closePwModal()"
+                        style="flex:1; padding:9px; border-radius:9px; border:1.5px solid #e2e8f0;
+                               background:#f8faff; color:#67748e; font-size:.84em; font-weight:600; cursor:pointer; font-family:inherit;">
+                    ຍົກເລີກ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+@keyframes slideUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+</style>
+
+<script>
+// ── Camera status polling ──
+function updateCamStatuses() {
+    fetch('/api/status').then(r => r.json()).then(d => {
+        Object.entries(d.cameras || {}).forEach(([id, info]) => {
+            const el = document.getElementById('cam-badge-' + id);
+            if (!el) return;
+            if (info.running) {
+                el.className = 'ba ba-green cam-status-badge';
+                el.textContent = '🟢 Running';
+            } else {
+                el.className = 'ba ba-red cam-status-badge';
+                el.textContent = '🔴 Stopped';
+            }
+        });
+        // Update system tab
+        const sr = document.getElementById('sys-running');
+        if (sr) {
+            sr.className = d.running ? 'ba ba-green' : 'ba ba-red';
+            sr.textContent = d.running ? '🟢 Running' : '🔴 Stopped';
+        }
+    }).catch(() => {});
+}
+updateCamStatuses();
+setInterval(updateCamStatuses, 4000);
+
+// ── Add / Edit Camera modals ──
+function openAddCam() {
+    document.getElementById('addcam-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeAddCam() {
+    document.getElementById('addcam-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+function openEditCam(id, name, url) {
+    document.getElementById('editcam-form').action = '/admin/camera/' + id + '/edit';
+    document.getElementById('editcam-subtitle').textContent = 'Camera ID: ' + id;
+    document.getElementById('editcam-name').value = name;
+    document.getElementById('editcam-url').value  = url;
+    document.getElementById('editcam-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeEditCam() {
+    document.getElementById('editcam-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// ── Line Picker ──
+let _lineCamId = null;
+let _linePoints = [];
+let _lineImgW = 0, _lineImgH = 0;
+let _lineOrigW = 0, _lineOrigH = 0;
+let _lineOffsetX = 0, _lineOffsetY = 0;
+
+function openLinePicker(camId, camName) {
+    _lineCamId = camId;
+    _linePoints = [];
+    document.getElementById('line-cam-name').textContent = camName;
+    document.getElementById('line-status').textContent = 'ກຳລັງໂຫລດຮູບ...';
+    document.getElementById('line-confirm-btn').disabled = true;
+    document.getElementById('line-confirm-btn').style.opacity = '.4';
+    document.getElementById('line-loading').style.display = 'flex';
+
+    const img = document.getElementById('line-img');
+    img.src = '/admin/camera/' + camId + '/frame?t=' + Date.now();
+    img.onload = () => {
+        _lineOrigW = img.naturalWidth;
+        _lineOrigH = img.naturalHeight;
+        document.getElementById('line-loading').style.display = 'none';
+        setupCanvas();
+        document.getElementById('line-status').textContent = 'ກົດຈຸດທຳອິດ';
+    };
+    img.onerror = () => {
+        const ld = document.getElementById('line-loading');
+        ld.innerHTML = '<div style="text-align:center">' +
+            '<div style="font-size:.9em;color:#e0284f;margin-bottom:10px">❌ ໂຫລດຮູບຈາກກ້ອງບໍ່ໄດ້</div>' +
+            '<button onclick="retryLinePicker()" style="padding:7px 18px;border:none;border-radius:8px;' +
+            'background:#2dce89;color:#fff;font-weight:600;cursor:pointer;font-size:.84em">🔄 ລອງໃໝ່</button>' +
+            '</div>';
+    };
+    document.getElementById('line-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function retryLinePicker() {
+    const ld = document.getElementById('line-loading');
+    ld.style.display = 'flex';
+    ld.textContent = 'ກຳລັງໂຫລດຮູບ...';
+    const img = document.getElementById('line-img');
+    img.src = '/admin/camera/' + _lineCamId + '/frame?t=' + Date.now();
+}
+
+function closeLinePicker() {
+    document.getElementById('line-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function setupCanvas() {
+    const wrap   = document.getElementById('line-canvas-wrap');
+    const canvas = document.getElementById('line-canvas');
+    const img    = document.getElementById('line-img');
+
+    // Use the actual rendered image size (not the CSS box size)
+    // img.getBoundingClientRect() gives the real painted dimensions
+    const rect  = img.getBoundingClientRect();
+    const wrapR = wrap.getBoundingClientRect();
+    const wrapW = wrapR.width  || wrap.offsetWidth;
+    const wrapH = wrapR.height || wrap.offsetHeight;
+
+    // With object-fit:contain the image content fits inside the box
+    const ratio     = _lineOrigW / _lineOrigH;
+    const wrapRatio = wrapW / (wrapH || 1);
+    let rendW, rendH;
+    if (ratio > wrapRatio) { rendW = wrapW; rendH = wrapW / ratio; }
+    else                   { rendH = wrapH; rendW = wrapH * ratio; }
+    _lineOffsetX = (wrapW - rendW) / 2;
+    _lineOffsetY = (wrapH - rendH) / 2;
+    _lineImgW = rendW;
+    _lineImgH = rendH;
+
+    canvas.width  = wrapW;
+    canvas.height = wrapH;
+    drawLine();
+    canvas.onclick = onCanvasClick;
+
+    // Reset status colour (may have been set red by a previous error)
+    document.getElementById('line-status').style.color = '';
+}
+
+function onCanvasClick(e) {
+    if (_linePoints.length >= 2) return;
+    const rect = e.target.getBoundingClientRect();
+    const x = e.clientX - rect.left - _lineOffsetX;
+    const y = e.clientY - rect.top  - _lineOffsetY;
+    if (x < 0 || y < 0 || x > _lineImgW || y > _lineImgH) return;
+    _linePoints.push([x, y]);
+    drawLine();
+    if (_linePoints.length === 1) {
+        document.getElementById('line-status').textContent = 'ກົດຈຸດທີ 2';
+    } else {
+        document.getElementById('line-status').textContent = '✅ ເສັ້ນພ້ອມ — ກົດ "ຢືນຢັນ"';
+        document.getElementById('line-confirm-btn').disabled = false;
+        document.getElementById('line-confirm-btn').style.opacity = '1';
+    }
+}
+
+function drawLine() {
+    const canvas = document.getElementById('line-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    _linePoints.forEach((p, i) => {
+        const dx = p[0] + _lineOffsetX, dy = p[1] + _lineOffsetY;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#2dce89';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 13px Inter,sans-serif';
+        ctx.fillText('P' + (i+1), dx+10, dy-8);
+    });
+    if (_linePoints.length === 2) {
+        ctx.beginPath();
+        ctx.moveTo(_linePoints[0][0] + _lineOffsetX, _linePoints[0][1] + _lineOffsetY);
+        ctx.lineTo(_linePoints[1][0] + _lineOffsetX, _linePoints[1][1] + _lineOffsetY);
+        ctx.strokeStyle = '#2dce89';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+}
+
+function resetLine() {
+    _linePoints = [];
+    drawLine();
+    document.getElementById('line-status').textContent = 'ກົດຈຸດທຳອິດ';
+    document.getElementById('line-confirm-btn').disabled = true;
+    document.getElementById('line-confirm-btn').style.opacity = '.4';
+}
+
+function confirmLine() {
+    if (_linePoints.length < 2) return;
+    const btn = document.getElementById('line-confirm-btn');
+    const st  = document.getElementById('line-status');
+
+    // Guard: dimensions must be valid
+    if (!_lineImgW || !_lineImgH || !_lineOrigW || !_lineOrigH) {
+        st.textContent = '⚠️ ຂໍ້ມູນຮູບຜິດ — ກົດ Reset ແລ້ວລອງໃໝ່';
+        st.style.color = '#e0284f';
+        return;
+    }
+
+    btn.textContent = '⏳ ກຳລັງບັນທຶກ...';
+    btn.disabled = true;
+
+    const payload = {
+        p1: _linePoints[0], p2: _linePoints[1],
+        disp_w: _lineImgW, disp_h: _lineImgH,
+        orig_w: _lineOrigW, orig_h: _lineOrigH,
+    };
+
+    fetch('/admin/camera/' + _lineCamId + '/set_line', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+        credentials: 'same-origin',
+    }).then(r => {
+        if (!r.ok) {
+            return r.text().then(t => {
+                throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 120));
+            });
+        }
+        return r.json();
+    }).then(d => {
+        if (d.ok) {
+            closeLinePicker();
+            setTimeout(() => location.reload(), 600);
+        } else {
+            const msg = d.error || 'unknown error';
+            st.textContent = '❌ ' + msg;
+            st.style.color = '#e0284f';
+            btn.textContent = '✅ ຢືນຢັນ & ບັນທຶກ';
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        }
+    }).catch(err => {
+        st.textContent = '❌ ' + err.message;
+        st.style.color = '#e0284f';
+        btn.textContent = '✅ ຢືນຢັນ & ບັນທຶກ';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    });
+}
+
+function openAddUser() {
+    document.getElementById('adduser-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.querySelector('#adduser-modal input[name="username"]').focus(), 100);
+}
+function closeAddUser() {
+    document.getElementById('adduser-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+const CURRENT_USER_ID = {{ current_user.id }};
+
+function openChangePw(userId, username) {
+    const modal = document.getElementById('pw-modal');
+    const form  = document.getElementById('pw-form');
+    const oldSection = document.getElementById('old-pw-section');
+    const oldInput   = document.getElementById('old-pw-input');
+
+    document.getElementById('pw-modal-username').textContent = '@' + username;
+
+    if (userId === CURRENT_USER_ID) {
+        // Own account — use /change_password, require old password
+        form.action = '/change_password';
+        oldSection.style.display = 'block';
+        oldInput.required = true;
+    } else {
+        // Other user — admin endpoint, no old password needed
+        form.action = '/admin/change_password/' + userId;
+        oldSection.style.display = 'none';
+        oldInput.required = false;
+        oldInput.value = '';
+    }
+
+    // Reset new pw fields
+    form.querySelectorAll('input[name="new_password"], input[name="confirm_password"]').forEach(i => i.value = '');
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closePwModal() {
+    document.getElementById('pw-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closePwModal(); closeAddUser(); }
+});
+
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// Restore active tab from URL hash
+const hash = location.hash.replace('#', '');
+if (['users','camera','data','system'].includes(hash)) {
+    const btn = document.querySelector(`.tab-btn[onclick*="${hash}"]`);
+    if (btn) switchTab(hash, btn);
+}
+// Update hash on tab switch
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const m = btn.getAttribute('onclick').match(/'(\w+)'/);
+        if (m) location.hash = m[1];
+    });
+});
+</script>
+{% endblock %}

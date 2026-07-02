@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>odienmall</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --sidebar-bg: #1a2035;
+            --sidebar-w: 230px;
+            --accent: #2dce89;
+            --accent-dim: rgba(45,206,137,0.12);
+            --danger: #f5365c;
+            --main-bg: #f4f7fe;
+            --card-bg: #ffffff;
+            --text-1: #1a2035;
+            --text-2: #67748e;
+            --border: #edf0f7;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Lao', Arial, sans-serif;
+            background: var(--main-bg);
+            color: var(--text-1);
+            min-height: 100vh;
+        }
+
+        /* ══════════ SIDEBAR (desktop) ══════════ */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-logo {
+            padding: 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg,#2dce89,#1da874);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px; flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(45,206,137,.4);
+        }
+        .logo-text { font-size:.95em; font-weight:700; color:#fff; letter-spacing:1px; }
+        .logo-text .ac { color: var(--accent); }
+
+        .sidebar-section-label {
+            padding: 16px 18px 5px;
+            font-size:.62em; text-transform:uppercase; letter-spacing:1.5px;
+            color: rgba(255,255,255,.22); font-weight:600;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 6px 10px;
+            display: flex; flex-direction: column; gap: 3px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 10px 12px; border-radius: 10px;
+            color: rgba(255,255,255,.48);
+            text-decoration: none; font-size:.845em; font-weight:500;
+            transition: background .18s, color .18s;
+        }
+        .nav-item:hover  { background:rgba(255,255,255,.07); color:rgba(255,255,255,.88); }
+        .nav-item.active { background:var(--accent-dim); color:var(--accent); }
+        .nav-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+
+        .sidebar-bottom {
+            padding: 10px;
+            border-top: 1px solid rgba(255,255,255,.07);
+            flex-shrink: 0;
+        }
+
+        .user-card {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 10px;
+            background: rgba(255,255,255,.05); margin-bottom: 5px;
+        }
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg,#2dce89,#1da874);
+            display: flex; align-items: center; justify-content: center;
+            font-size:12px; font-weight:700; color:#fff; flex-shrink:0;
+        }
+        .user-name  { font-size:.78em; color:rgba(255,255,255,.75); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .user-role  { font-size:.65em; color:rgba(255,255,255,.3); }
+
+        .sys-status {
+            display: flex; align-items: center; gap: 7px;
+            padding: 4px 12px 8px; font-size:.72em; color:rgba(255,255,255,.32);
+        }
+        .sdot { width:7px; height:7px; border-radius:50%; background:#444; flex-shrink:0; }
+        .sdot.on  { background:var(--accent); box-shadow:0 0 6px var(--accent); }
+        .sdot.off { background:var(--danger); }
+
+        .logout-btn {
+            display: flex; align-items: center; gap: 11px;
+            padding: 9px 12px; border-radius: 10px;
+            color: rgba(245,54,92,.7); text-decoration: none;
+            font-size:.845em; font-weight:500; transition:background .18s,color .18s;
+        }
+        .logout-btn:hover { background:rgba(245,54,92,.1); color:var(--danger); }
+
+        /* ══════════ MAIN ══════════ */
+        .main-wrap { margin-left: var(--sidebar-w); min-height:100vh; }
+        .main-content { padding: 28px 30px; max-width: 1200px; }
+
+        .flash-msg {
+            background:#fffbe6; border-left:4px solid #ffc107;
+            padding:10px 16px; border-radius:8px; margin-bottom:16px;
+            font-size:.86em; color:#856404;
+        }
+
+        /* ══════════ MOBILE TOP HEADER ══════════ */
+        .mobile-header {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+            background: var(--sidebar-bg);
+            padding: 12px 16px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            box-shadow: 0 2px 12px rgba(0,0,0,.2);
+        }
+        .mobile-logo { display:flex; align-items:center; gap:8px; }
+        .mobile-logo-text { font-size:.9em; font-weight:700; color:#fff; letter-spacing:.8px; }
+        .mobile-logo-text .ac { color:var(--accent); }
+        .mobile-user-btn {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,.07); border:none;
+            border-radius: 10px; padding: 7px 12px; cursor:pointer;
+            color:rgba(255,255,255,.7); font-size:.78em; font-family:inherit;
+        }
+
+        /* ══════════ MOBILE BOTTOM NAV ══════════ */
+        .mobile-nav {
+            display: none;
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+            background: var(--sidebar-bg);
+            border-top: 1px solid rgba(255,255,255,.07);
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+        }
+        .mobile-nav-inner {
+            display: flex; justify-content: space-around; align-items: center;
+        }
+        .mnav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            text-decoration: none; color: rgba(255,255,255,.4);
+            font-size:.62em; font-weight:600; padding: 4px 14px;
+            border-radius: 10px; transition: color .18s;
+        }
+        .mnav-item .micon { font-size: 20px; }
+        .mnav-item.active { color: var(--accent); }
+        .mnav-item:hover  { color: rgba(255,255,255,.8); }
+
+        /* ══════════ MOBILE SLIDE DRAWER ══════════ */
+        .drawer-backdrop {
+            display: none; position:fixed; inset:0; z-index:400;
+            background: rgba(26,32,53,.5); backdrop-filter:blur(2px);
+        }
+        .drawer-backdrop.open { display: block; }
+        .drawer {
+            position: fixed; bottom:0; left:0; right:0; z-index:500;
+            background: var(--sidebar-bg);
+            border-radius: 20px 20px 0 0;
+            padding: 16px;
+            transform: translateY(100%);
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
+        }
+        .drawer.open { transform: translateY(0); }
+        .drawer-handle {
+            width: 36px; height: 4px; border-radius: 2px;
+            background: rgba(255,255,255,.2); margin: 0 auto 16px;
+        }
+        .drawer-user {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px; background:rgba(255,255,255,.05);
+            border-radius: 12px; margin-bottom: 14px;
+        }
+        .drawer-name { font-size:.88em; font-weight:600; color:#fff; }
+        .drawer-role { font-size:.72em; color:rgba(255,255,255,.4); }
+        .drawer-status { display:flex; align-items:center; gap:7px; padding:4px 14px 12px; font-size:.75em; color:rgba(255,255,255,.35); }
+        .drawer-link {
+            display:flex; align-items:center; gap:12px;
+            padding:12px 14px; border-radius:10px; text-decoration:none;
+            color:rgba(255,255,255,.5); font-size:.86em; font-weight:500;
+        }
+        .drawer-link:hover  { background:rgba(255,255,255,.07); color:rgba(255,255,255,.88); }
+        .drawer-link.danger { color:rgba(245,54,92,.8); }
+        .drawer-link.danger:hover { background:rgba(245,54,92,.1); color:var(--danger); }
+
+        /* ══════════ RESPONSIVE ══════════ */
+        @media (max-width: 768px) {
+            .sidebar       { display: none !important; }
+            .main-wrap     { margin-left: 0; }
+            .main-content  { padding: 78px 14px 88px; }
+            .mobile-header { display: flex; }
+            .mobile-nav    { display: block; }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-header { display: none !important; }
+            .mobile-nav    { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Desktop Sidebar ── -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">🏬</div>
+        <div class="logo-text">odien<span class="ac">mall</span></div>
+    </div>
+    <div class="sidebar-section-label">ເມນູຫຼັກ</div>
+    <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+            <span class="nav-icon">📊</span><span>ໜ້າຫຼັກ (Dashboard)</span>
+        </a>
+        <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+            <span class="nav-icon">📹</span><span>ກ້ອງວົງຈອນປິດ (Live Cam)</span>
+        </a>
+        <a href="/events" class="nav-item {% if request.path == '/events' %}active{% endif %}">
+            <span class="nav-icon">🖼️</span><span>ລາຍການເຂົ້າ-ອອກ</span>
+        </a>
+        {% if current_user.role == 'admin' %}
+        <a href="/admin" class="nav-item {% if request.path == '/admin' %}active{% endif %}">
+            <span class="nav-icon">⚙️</span><span>ຕັ້ງຄ່າ (Settings)</span>
+        </a>
+        {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="user-card">
+            <div class="user-avatar">{{ current_user.username[0].upper() }}</div>
+            <div style="min-width:0;">
+                <div class="user-name">{{ current_user.username }}</div>
+                <div class="user-role">{{ current_user.role }}</div>
+            </div>
+        </div>
+        <div class="sys-status">
+            <div class="sdot" id="sdot"></div>
+            <span id="slabel">ກຳລັງເຊື່ອມ...</span>
+        </div>
+        <a href="/logout" class="logout-btn">
+            <span class="nav-icon">🚪</span><span>ອອກຈາກລະບົບ</span>
+        </a>
+    </div>
+</aside>
+
+<!-- ── Mobile Top Header ── -->
+<header class="mobile-header">
+    <div class="mobile-logo">
+        <div class="logo-icon" style="width:32px;height:32px;font-size:16px;">🏬</div>
+        <div class="mobile-logo-text">odien<span class="ac">mall</span></div>
+    </div>
+    <button class="mobile-user-btn" onclick="openDrawer()">
+        <div class="user-avatar" style="width:26px;height:26px;font-size:11px;">{{ current_user.username[0].upper() }}</div>
+        <span>{{ current_user.username }}</span>
+        <span style="opacity:.5;">▾</span>
+    </button>
+</header>
+
+<!-- ── Mobile Bottom Nav ── -->
+<nav class="mobile-nav">
+    <div class="mobile-nav-inner">
+        <a href="/dashboard" class="mnav-item {% if request.path == '/dashboard' %}active{% endif %}">
+            <span class="micon">📊</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="/" class="mnav-item {% if request.path == '/' %}active{% endif %}">
+            <span class="micon">📹</span>
+            <span>Live Cam</span>
+        </a>
+        <a href="/events" class="mnav-item {% if request.path == '/events' %}active{% endif %}">
+            <span class="micon">🖼️</span>
+            <span>Events</span>
+        </a>
+        {% if current_user.role == 'admin' %}
+        <a href="/admin" class="mnav-item {% if request.path == '/admin' %}active{% endif %}">
+            <span class="micon">⚙️</span>
+            <span>Settings</span>
+        </a>
+        {% endif %}
+        <button class="mnav-item" onclick="openDrawer()" style="border:none;background:transparent;cursor:pointer;font-family:inherit;">
+            <span class="micon">👤</span>
+            <span>ຂ້ອຍ</span>
+        </button>
+    </div>
+</nav>
+
+<!-- ── Mobile Drawer ── -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-user">
+        <div class="user-avatar" style="width:40px;height:40px;font-size:15px;">{{ current_user.username[0].upper() }}</div>
+        <div>
+            <div class="drawer-name">{{ current_user.username }}</div>
+            <div class="drawer-role">{{ current_user.role }}</div>
+        </div>
+    </div>
+    <div class="drawer-status">
+        <div class="sdot" id="sdot-m"></div>
+        <span id="slabel-m">ກຳລັງເຊື່ອມ...</span>
+    </div>
+    <a href="/dashboard" class="drawer-link" onclick="closeDrawer()">📊 &nbsp;ໜ້າຫຼັກ (Dashboard)</a>
+    <a href="/" class="drawer-link" onclick="closeDrawer()">📹 &nbsp;ກ້ອງວົງຈອນປິດ (Live Cam)</a>
+    <a href="/events" class="drawer-link" onclick="closeDrawer()">🖼️ &nbsp;ລາຍການເຂົ້າ-ອອກ</a>
+    {% if current_user.role == 'admin' %}
+    <a href="/admin" class="drawer-link" onclick="closeDrawer()">⚙️ &nbsp;ຕັ້ງຄ່າ (Settings)</a>
+    {% endif %}
+    <a href="/logout" class="drawer-link danger">🚪 &nbsp;ອອກຈາກລະບົບ</a>
+</div>
+
+<!-- ── Main content ── -->
+<div class="main-wrap">
+    <div class="main-content">
+        {% for msg in get_flashed_messages() %}
+        <div class="flash-msg">{{ msg }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+function openDrawer() {
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeDrawer(); });
+
+// ── Live reload (dev only) ──
+(function() {
+    const host = location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') return;
+    const indicator = document.createElement('div');
+    indicator.id = 'lr-dot';
+    indicator.title = 'Live Reload active';
+    const isMobile = window.innerWidth <= 768;
+    const bottom = isMobile ? '80px' : '14px';
+    indicator.style.cssText = `position:fixed;bottom:${bottom};right:14px;width:10px;height:10px;border-radius:50%;background:#2dce89;z-index:9999;box-shadow:0 0 0 0 rgba(45,206,137,.6);animation:lrpulse 2s infinite;`;
+    document.body.appendChild(indicator);
+    const style = document.createElement('style');
+    style.textContent = '@keyframes lrpulse{0%{box-shadow:0 0 0 0 rgba(45,206,137,.5)}70%{box-shadow:0 0 0 8px rgba(45,206,137,0)}100%{box-shadow:0 0 0 0 rgba(45,206,137,0)}}';
+    document.head.appendChild(style);
+
+    function connect() {
+        const es = new EventSource('/api/livereload');
+        es.onmessage = e => {
+            if (e.data === 'reload') {
+                indicator.style.background = '#fb6340';
+                setTimeout(() => location.reload(), 200);
+            }
+        };
+        es.onerror = () => {
+            indicator.style.background = '#f5365c';
+            es.close();
+            setTimeout(connect, 3000);
+        };
+    }
+    connect();
+})();
+
+function checkStatus() {
+    fetch('/api/status').then(r=>r.json()).then(d=>{
+        ['sdot','sdot-m'].forEach(id=>{
+            const el = document.getElementById(id);
+            if(el) el.className = 'sdot ' + (d.running?'on':'off');
+        });
+        ['slabel','slabel-m'].forEach(id=>{
+            const el = document.getElementById(id);
+            if(el) el.textContent = d.running ? 'ລະບົບ Running' : 'ລະບົບ Stopped';
+        });
+    }).catch(()=>{});
+}
+checkStatus();
+setInterval(checkStatus, 5000);
+</script>
+</body>
+</html>

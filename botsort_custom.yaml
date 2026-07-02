@@ -1,0 +1,24 @@
+tracker_type: botsort
+
+# Detection thresholds
+track_high_thresh: 0.20   # first-stage match — lower helps back-view detections
+track_low_thresh:  0.05   # second-stage (keep low — same as bytetrack_custom)
+new_track_thresh:  0.20   # min score to open new track
+
+# Keep lost tracks alive for 300 frames (~10 s at 30 fps).
+# Critical for counting: person who pauses at the line or briefly exits
+# frame must regain the same ID so they are not double-counted.
+track_buffer: 300
+
+match_thresh: 0.70        # IoU association threshold — lower helps crowded scenes
+fuse_score:   True        # fuse detection score with IoU (stabilises weak dets)
+
+# BoT-SORT: camera-motion compensation (CMC)
+# sparseOptFlow compensates for any small camera shake / vibration.
+gmc_method: sparseOptFlow
+
+# Appearance-based Re-ID (using YOLO backbone features, no extra model)
+with_reid:         False  # set True only if a separate ReID model is available
+proximity_thresh:  0.5    # min IoU to consider tracks for ReID
+appearance_thresh: 0.75   # min cosine similarity — lower = more lenient re-ID
+model: auto

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ເຂົ້າສູ່ລະບົບ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #1a1a1a; color: white;
+               display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .box { background: #2a2a2a; padding: 40px; border-radius: 12px; width: 340px;
+               border: 1px solid #333; }
+        h2 { text-align: center; margin-bottom: 24px; font-size: 1.4em; }
+        label { display: block; font-size: 0.85em; color: #aaa; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px 12px; margin-bottom: 16px; border-radius: 6px;
+                border: 1px solid #444; background: #333; color: white; font-size: 1em; }
+        input:focus { outline: none; border-color: #4CAF50; }
+        button { width: 100%; padding: 12px; background: #4CAF50; border: none;
+                 border-radius: 6px; color: white; font-size: 1em; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .error { background: #3a1a1a; border-left: 3px solid #f66; padding: 8px 12px;
+                 margin-bottom: 16px; font-size: 0.9em; color: #f99; border-radius: 4px; }
+        .hint { text-align: center; color: #555; font-size: 0.8em; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>🏪 Store Counter</h2>
+        {% for msg in get_flashed_messages() %}
+        <div class="error">{{ msg }}</div>
+        {% endfor %}
+        <form method="POST">
+            <label>ຊື່ຜູ້ໃຊ້</label>
+            <input type="text" name="username" required autofocus>
+            <label>ລະຫັດຜ່ານ</label>
+            <input type="password" name="password" required>
+            <button type="submit">ເຂົ້າສູ່ລະບົບ</button>
+        </form>
+    </div>
+</body>
+</html>

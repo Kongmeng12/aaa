@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Report {{ from_date }} to {{ to_date }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: white; color: #111; padding: 30px; }
+        h1 { font-size: 1.4em; margin-bottom: 4px; }
+        .sub { font-size: 0.9em; color: #555; margin-bottom: 24px; }
+        .summary { display: flex; gap: 24px; margin-bottom: 28px; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px 24px; text-align: center; min-width: 120px; }
+        .card .label { font-size: 0.8em; color: #777; margin-bottom: 4px; }
+        .card .val { font-size: 2em; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+        th { padding: 10px 12px; text-align: left; border-bottom: 2px solid #ddd; color: #555; font-weight: normal; }
+        td { padding: 9px 12px; border-bottom: 1px solid #eee; }
+        .in  { color: #2e7d32; font-weight: bold; }
+        .out { color: #c62828; font-weight: bold; }
+        .no-data { padding: 20px; text-align: center; color: #999; }
+        .print-btn { margin-bottom: 20px; }
+        @media print { .print-btn { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="print-btn">
+        <button onclick="window.print()"
+                style="padding:8px 20px; background:#333; color:white; border:none; border-radius:6px; cursor:pointer;">
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <h1>Store Counter Report</h1>
+    <div class="sub">{{ from_date }} &nbsp;—&nbsp; {{ to_date }}</div>
+
+    <div class="summary">
+        <div class="card">
+            <div class="label">ຄົນເຂົ້າທັງໝົດ</div>
+            <div class="val" style="color:#2e7d32;">{{ total_in }}</div>
+        </div>
+        <div class="card">
+            <div class="label">ຄົນອອກທັງໝົດ</div>
+            <div class="val" style="color:#c62828;">{{ total_out }}</div>
+        </div>
+        <div class="card">
+            <div class="label">ຈຳນວນວັນ</div>
+            <div class="val">{{ rows | length }}</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ວັນທີ</th>
+                <th>ຄົນເຂົ້າ</th>
+                <th>ຄົນອອກ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for date, total_in, total_out in rows %}
+            <tr>
+                <td>{{ date }}</td>
+                <td class="in">{{ total_in }}</td>
+                <td class="out">{{ total_out }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="no-data">ຍັງບໍ່ມີຂໍ້ມູນ</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

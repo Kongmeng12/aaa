@@ -1,0 +1,506 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+    .resp-chart-grid { grid-template-columns: 1fr !important; }
+    .dash-header     { flex-direction: column !important; align-items: flex-start !important; }
+    .dash-clock      { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .filter-form     { flex-direction: column !important; align-items: stretch !important; }
+    .filter-form input, .filter-form button { width: 100%; }
+    .export-row      { flex-direction: column !important; }
+    .export-row a    { text-align: center; }
+}
+.stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 14px rgba(26,32,53,0.07);
+    border: 1px solid #edf0f7;
+}
+.stat-label {
+    font-size: 0.775em;
+    color: #67748e;
+    font-weight: 500;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.stat-value {
+    font-size: 2.1em;
+    font-weight: 700;
+    color: #1a2035;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+.badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.7em;
+    font-weight: 600;
+}
+.badge-green { background: #2dce89; color: white; }
+.badge-red   { background: #f5365c; color: white; }
+.badge-blue  { background: #5e72e4; color: white; }
+.badge-orange{ background: #fb6340; color: white; }
+.stat-sub {
+    font-size: 0.75em;
+    color: #a0aec0;
+    margin-top: 4px;
+}
+.chart-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 14px rgba(26,32,53,0.07);
+    border: 1px solid #edf0f7;
+}
+.card-title {
+    font-size: 0.92em;
+    font-weight: 600;
+    color: #1a2035;
+    margin-bottom: 4px;
+}
+.card-sub {
+    font-size: 0.75em;
+    color: #a0aec0;
+    margin-bottom: 16px;
+}
+.prog-bar {
+    height: 5px;
+    background: #f0f4f8;
+    border-radius: 3px;
+    margin: 8px 0 6px;
+    overflow: hidden;
+}
+.prog-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #2dce89, #26b073);
+    transition: width 0.5s ease;
+}
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5f7fa;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.dot-green { background: #e8f8f1; }
+.dot-orange { background: #fff5ee; }
+</style>
+
+<!-- Page header -->
+<div class="dash-header" style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:{% if cameras|length > 1 %}16{% else %}28{% endif %}px; flex-wrap:wrap; gap:12px;">
+    <div>
+        <h1 style="font-size:1.25em; font-weight:700; color:#1a2035; margin-bottom:4px;">ລະບົບຕິດຕາມຜູ້ໂດຍສານລູກຄ້າ</h1>
+        <p style="color:#67748e; font-size:0.82em;">ສະຖິຕິ: ລາຍຊົ່ວໂມງ</p>
+    </div>
+    <div class="dash-clock" style="background:#fff; padding:10px 16px; border-radius:12px; border:1px solid #edf0f7; box-shadow:0 2px 8px rgba(26,32,53,0.05);">
+        <div style="font-size:0.72em; color:#67748e;" id="live-date"></div>
+        <div style="font-size:1.2em; font-weight:600; color:#1a2035; font-variant-numeric:tabular-nums;" id="live-time"></div>
+    </div>
+</div>
+
+{% if cameras|length > 1 %}
+<!-- Camera filter tabs -->
+<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px;">
+    <a href="/dashboard{% if from_date or to_date %}?from={{ from_date }}&to={{ to_date }}{% endif %}"
+       style="padding:7px 16px; border-radius:10px; font-size:0.82em; font-weight:600; text-decoration:none; border:1.5px solid {% if cam_id is none %}#1a2035; background:#1a2035; color:#fff{% else %}#e2e8f0; background:#fff; color:#67748e{% endif %}; transition:all .15s;">
+        🏬 ທຸກກ້ອງ
+    </a>
+    {% for cam in cameras %}
+    <a href="/dashboard?cam={{ cam.id }}&from={{ from_date }}&to={{ to_date }}"
+       style="padding:7px 16px; border-radius:10px; font-size:0.82em; font-weight:600; text-decoration:none; border:1.5px solid {% if cam_id == cam.id %}#1a2035; background:#1a2035; color:#fff{% else %}#e2e8f0; background:#fff; color:#67748e{% endif %}; transition:all .15s;">
+        📷 {{ cam.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Stat cards row -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:26px;">
+
+    <div class="stat-card">
+        <div class="stat-label">ຄົນໃນດຽວນີ້</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+            <div class="stat-value" id="occ-val">—</div>
+            <span class="badge badge-green">ຄົນໃນ</span>
+        </div>
+        <div class="stat-sub">ຈຳນວນຄົນຢູ່ໃນຮ້ານຕອນນີ້</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">ເຂົ້າທັງໝົດ (ວັນນີ້)</div>
+        <div class="stat-value" id="in-val">—</div>
+        <div class="prog-bar"><div class="prog-fill" id="in-prog" style="width:0%"></div></div>
+        <div class="stat-sub" id="in-sub">ກຳລັງໂຫລດ...</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">ອອກທັງໝົດ (ວັນນີ້)</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+            <div class="stat-value" id="out-val">—</div>
+        </div>
+        <div class="stat-sub" id="out-sub">ຄົນທີ່ອອກຈາກຮ້ານ</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">ສະຖານະລະບົບ</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+            <div id="card-dot" style="width:12px;height:12px;border-radius:50%;background:#ddd;flex-shrink:0;"></div>
+            <div class="stat-value" id="card-status" style="font-size:1.3em;">—</div>
+        </div>
+        <div class="stat-sub" id="card-sub">ກຳລັງກວດສອບ...</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">ຍິງ / ຊາຍ (ວັນນີ້)</div>
+        <div style="display:flex; gap:16px; align-items:center; margin-top:6px;">
+            <div>
+                <div style="font-size:.72em; color:#2d82e8; font-weight:600;">♂ ຊາຍ</div>
+                <div style="font-size:2em; font-weight:700; color:#2d82e8; line-height:1;" id="dash-male">—</div>
+            </div>
+            <div style="width:1px; height:36px; background:#edf0f7;"></div>
+            <div>
+                <div style="font-size:.72em; color:#e8429e; font-weight:600;">♀ ຍິງ</div>
+                <div style="font-size:2em; font-weight:700; color:#e8429e; line-height:1;" id="dash-female">—</div>
+            </div>
+            <div style="width:1px; height:36px; background:#edf0f7;"></div>
+            <div>
+                <div style="font-size:.72em; color:#a0aec0; font-weight:600;">❓ ບໍ່ຮູ້</div>
+                <div style="font-size:2em; font-weight:700; color:#a0aec0; line-height:1;" id="dash-unknown">—</div>
+            </div>
+        </div>
+        <div class="stat-sub" style="margin-top:8px;">ຄົນເຂົ້າ ແຍກຕາມເພດ</div>
+    </div>
+
+</div>
+
+<!-- Charts + Recent activity grid -->
+<div style="display:grid; grid-template-columns:1fr 290px; gap:18px; align-items:start; margin-bottom:20px;" class="resp-chart-grid">
+
+    <!-- Hourly chart -->
+    <div class="chart-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+                <div class="card-title">ສະຖິຕິການເຂົ້າ-ອອກ ລາຍຊົ່ວໂມງ</div>
+                <div class="card-sub">{{ from_date }} ຫາ {{ to_date }}</div>
+            </div>
+            <div style="display:flex; gap:14px; font-size:0.75em; color:#67748e;">
+                <span>
+                    <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2dce89;margin-right:5px;vertical-align:middle;"></span>ເຂົ້າ
+                </span>
+                <span>
+                    <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#e2e8f0;margin-right:5px;vertical-align:middle;"></span>ອອກ
+                </span>
+            </div>
+        </div>
+        <canvas id="hourly-chart" style="max-height:240px; margin-top:8px;"></canvas>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="chart-card">
+        <div class="card-title" style="margin-bottom:14px;">ສາຍຕິດຕາມລ່າສຸດ</div>
+        {% for date, total_in, total_out in daily_rows[:6] %}
+        <div class="activity-item">
+            <div class="activity-dot {% if loop.index is odd %}dot-green{% else %}dot-orange{% endif %}">
+                {% if loop.index is odd %}🟢{% else %}🟡{% endif %}
+            </div>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:0.8em; font-weight:600; color:#1a2035; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ date }}</div>
+                <div style="font-size:0.71em; color:#a0aec0; margin-top:2px;">ເຂົ້າ {{ total_in }} • ອອກ {{ total_out }}</div>
+            </div>
+            <div style="font-size:0.78em; font-weight:600; color:#2dce89; flex-shrink:0;">+{{ total_in }}</div>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:24px 0; color:#a0aec0; font-size:0.85em;">ຍັງບໍ່ມີຂໍ້ມູນ</div>
+        {% endfor %}
+        {% if daily_rows|length > 6 %}
+        <a href="#daily-table" style="display:block; text-align:center; padding-top:12px; font-size:0.8em; color:#2dce89; text-decoration:none; font-weight:500;">ເບິ່ງທັງໝົດ →</a>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Daily chart -->
+<div class="chart-card" style="margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+            <div class="card-title">ກາຟລາຍວັນ</div>
+            <div class="card-sub">ຈຳນວນຄົນເຂົ້າ-ອອກ ແຕ່ລະວັນ</div>
+        </div>
+        <form method="GET" class="filter-form" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            {% if cam_id is not none %}<input type="hidden" name="cam" value="{{ cam_id }}">{% endif %}
+            <input type="date" name="from" value="{{ from_date }}"
+                   style="padding:6px 10px; border-radius:8px; border:1.5px solid #e2e8f0; font-size:0.82em; color:#1a2035; background:#f8faff; outline:none;">
+            <span style="color:#a0aec0; font-size:0.8em;">ຫາ</span>
+            <input type="date" name="to" value="{{ to_date }}"
+                   style="padding:6px 10px; border-radius:8px; border:1.5px solid #e2e8f0; font-size:0.82em; color:#1a2035; background:#f8faff; outline:none;">
+            <button type="submit"
+                    style="padding:6px 16px; background:linear-gradient(135deg,#2dce89,#26b073); border:none; border-radius:8px; color:white; font-size:0.82em; cursor:pointer; font-weight:600; box-shadow:0 2px 6px rgba(45,206,137,0.35);">
+                ຄົ້ນຫາ
+            </button>
+        </form>
+    </div>
+    <canvas id="chart" style="max-height:220px;"></canvas>
+</div>
+
+<!-- Gender breakdown chart -->
+<div class="chart-card" style="margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+        <div>
+            <div class="card-title">ສັດສ່ວນຍິງ / ຊາຍ ລາຍວັນ</div>
+            <div class="card-sub">{{ from_date }} ຫາ {{ to_date }}</div>
+        </div>
+        <div style="display:flex; gap:14px; font-size:0.75em; color:#67748e;">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2d82e8;margin-right:5px;vertical-align:middle;"></span>♂ ຊາຍ</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#e8429e;margin-right:5px;vertical-align:middle;"></span>♀ ຍິງ</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#a0aec0;margin-right:5px;vertical-align:middle;"></span>❓ ບໍ່ຮູ້</span>
+        </div>
+    </div>
+    <canvas id="gender-chart" style="max-height:180px;"></canvas>
+</div>
+
+<!-- Daily summary table -->
+<div id="daily-table" class="chart-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div>
+            <div class="card-title">ສະຫຼຸບລາຍວັນ</div>
+            <div class="card-sub">{{ from_date }} ຫາ {{ to_date }}</div>
+        </div>
+        <div class="export-row" style="display:flex; gap:8px;">
+            <a href="/dashboard/print?from={{ from_date }}&to={{ to_date }}{% if cam_id is not none %}&cam={{ cam_id }}{% endif %}" target="_blank"
+               style="padding:7px 14px; background:#f0f4ff; border-radius:8px; color:#5e72e4; text-decoration:none; font-size:0.82em; font-weight:500;">
+                🖨 Print / PDF
+            </a>
+            <a href="/dashboard/export?from={{ from_date }}&to={{ to_date }}{% if cam_id is not none %}&cam={{ cam_id }}{% endif %}"
+               style="padding:7px 14px; background:#eafaf3; border-radius:8px; color:#2dce89; text-decoration:none; font-size:0.82em; font-weight:500;">
+                📥 Export CSV
+            </a>
+        </div>
+    </div>
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.88em;">
+            <thead>
+                <tr style="border-bottom:2px solid #f0f4f8;">
+                    <th style="padding:10px 16px; text-align:left; color:#a0aec0; font-weight:500; font-size:0.85em; text-transform:uppercase; letter-spacing:0.5px;">ວັນທີ</th>
+                    <th style="padding:10px; text-align:center; color:#2dce89; font-weight:500; font-size:0.85em; text-transform:uppercase; letter-spacing:0.5px;">ຄົນເຂົ້າ</th>
+                    <th style="padding:10px; text-align:center; color:#f5365c; font-weight:500; font-size:0.85em; text-transform:uppercase; letter-spacing:0.5px;">ຄົນອອກ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for date, total_in, total_out in daily_rows %}
+                <tr style="border-bottom:1px solid #f5f7fa; transition:background 0.15s;" onmouseover="this.style.background='#f8faff'" onmouseout="this.style.background=''">
+                    <td style="padding:11px 16px; color:#1a2035; font-weight:500;">{{ date }}</td>
+                    <td style="padding:11px; text-align:center;">
+                        <span style="background:#eafaf3; color:#2dce89; padding:3px 10px; border-radius:20px; font-weight:600; font-size:0.9em;">{{ total_in }}</span>
+                    </td>
+                    <td style="padding:11px; text-align:center;">
+                        <span style="background:#fff0f3; color:#f5365c; padding:3px 10px; border-radius:20px; font-weight:600; font-size:0.9em;">{{ total_out }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="padding:28px; text-align:center; color:#a0aec0; font-size:0.9em;">ຍັງບໍ່ມີຂໍ້ມູນໃນຊ່ວງວັນທີນີ້</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Live clock
+function updateClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('lo-LA', { day: 'numeric', month: 'long', year: 'numeric' });
+    const timeStr = now.toLocaleTimeString('lo-LA');
+    document.getElementById('live-date').textContent = 'ວັນທີ ' + dateStr;
+    document.getElementById('live-time').textContent = timeStr;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Live SSE counts
+const sse = new EventSource('/stream{% if cam_id is not none %}?cam={{ cam_id }}{% endif %}');
+sse.onmessage = e => {
+    const d = JSON.parse(e.data);
+    const occ = (typeof d.in_store === 'number') ? d.in_store : Math.max(0, d.in - d.out);
+    document.getElementById('occ-val').textContent    = occ;
+    document.getElementById('in-val').textContent     = d.in;
+    document.getElementById('out-val').textContent    = d.out;
+    document.getElementById('dash-male').textContent    = d.male    ?? '—';
+    document.getElementById('dash-female').textContent  = d.female  ?? '—';
+    document.getElementById('dash-unknown').textContent = d.unknown ?? '—';
+    const pct = Math.min(100, d.in > 0 ? (d.in / Math.max(d.in, 500)) * 100 : 0);
+    document.getElementById('in-prog').style.width = pct + '%';
+    document.getElementById('in-sub').textContent = 'ຄົນທີ່ເຂົ້າຮ້ານວັນນີ້ທັງໝົດ';
+};
+sse.onerror = () => {
+    document.getElementById('in-sub').textContent = 'ຂາດການເຊື່ອມຕໍ່';
+};
+
+// Status card
+function updateStatusCard() {
+    fetch('/api/status').then(r => r.json()).then(d => {
+        const dot = document.getElementById('card-dot');
+        const lbl = document.getElementById('card-status');
+        const sub = document.getElementById('card-sub');
+        if (d.running) {
+            dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#2dce89;box-shadow:0 0 8px #2dce89;flex-shrink:0;';
+            lbl.textContent = 'Running';
+            lbl.style.color = '#2dce89';
+            sub.textContent = 'ລະບົບກຳລັງທຳງານປົກກະຕິ';
+        } else {
+            dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#f5365c;flex-shrink:0;';
+            lbl.textContent = 'Stopped';
+            lbl.style.color = '#f5365c';
+            sub.textContent = 'ລະບົບຢຸດ — ກວດສອບການຕັ້ງຄ່າ';
+        }
+    }).catch(() => {});
+}
+updateStatusCard();
+setInterval(updateStatusCard, 5000);
+
+// Chart options (light theme)
+const chartOpts = (extraX) => ({
+    responsive: true,
+    plugins: {
+        legend: { display: false },
+        tooltip: {
+            backgroundColor: '#1a2035',
+            titleColor: '#fff',
+            bodyColor: '#a0aec0',
+            padding: 10,
+            cornerRadius: 8,
+        }
+    },
+    scales: {
+        x: Object.assign({
+            ticks: { color: '#a0aec0', font: { size: 11 } },
+            grid: { color: '#f0f4f8', lineWidth: 1 }
+        }, extraX),
+        y: {
+            ticks: { color: '#a0aec0', font: { size: 11 } },
+            grid: { color: '#f0f4f8', lineWidth: 1 },
+            beginAtZero: true
+        }
+    }
+});
+
+// Daily chart
+new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_dates | tojson }},
+        datasets: [
+            {
+                label: 'ຄົນເຂົ້າ',
+                data: {{ chart_in | tojson }},
+                backgroundColor: 'rgba(45,206,137,0.75)',
+                borderColor: '#2dce89',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                borderSkipped: false,
+            },
+            {
+                label: 'ຄົນອອກ',
+                data: {{ chart_out | tojson }},
+                backgroundColor: 'rgba(226,232,240,0.8)',
+                borderColor: '#cbd5e0',
+                borderWidth: 1.5,
+                borderRadius: 6,
+                borderSkipped: false,
+            }
+        ]
+    },
+    options: chartOpts({})
+});
+
+// Gender breakdown chart
+new Chart(document.getElementById('gender-chart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_dates | tojson }},
+        datasets: [
+            {
+                label: '♂ ຊາຍ',
+                data: {{ chart_male | tojson }},
+                backgroundColor: 'rgba(45,130,232,0.75)',
+                borderColor: '#2d82e8',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                borderSkipped: false,
+            },
+            {
+                label: '♀ ຍິງ',
+                data: {{ chart_female | tojson }},
+                backgroundColor: 'rgba(232,66,158,0.65)',
+                borderColor: '#e8429e',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                borderSkipped: false,
+            },
+            {
+                label: '❓ ບໍ່ຮູ້',
+                data: {{ chart_unknown | tojson }},
+                backgroundColor: 'rgba(160,174,192,0.55)',
+                borderColor: '#a0aec0',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                borderSkipped: false,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: true, labels: { color: '#67748e', font: { size: 11 } } },
+            tooltip: { backgroundColor: '#1a2035', titleColor: '#fff', bodyColor: '#a0aec0', padding: 10, cornerRadius: 8 }
+        },
+        scales: {
+            x: { stacked: true, ticks: { color: '#a0aec0', font: { size: 11 } }, grid: { color: '#f0f4f8' } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: '#a0aec0', font: { size: 11 } }, grid: { color: '#f0f4f8' } }
+        }
+    }
+});
+
+// Hourly chart
+new Chart(document.getElementById('hourly-chart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_hours | tojson }},
+        datasets: [
+            {
+                label: 'ຄົນເຂົ້າ',
+                data: {{ chart_hour_in | tojson }},
+                backgroundColor: 'rgba(45,206,137,0.75)',
+                borderColor: '#2dce89',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                borderSkipped: false,
+            },
+            {
+                label: 'ຄົນອອກ',
+                data: {{ chart_hour_out | tojson }},
+                backgroundColor: 'rgba(226,232,240,0.8)',
+                borderColor: '#cbd5e0',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                borderSkipped: false,
+            }
+        ]
+    },
+    options: chartOpts({ maxRotation: 45, minRotation: 45 })
+});
+</script>
+{% endblock %}
